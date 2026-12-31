@@ -5,7 +5,7 @@
  * Script Properties (Project Settings → Script properties):
  *   BOT_TOKEN  — BotFather bergan token (faqat o'zingiz qo'yasiz)
  *   APP_URL    — GitHub Pages manzili, masalan https://username.github.io/hamyon/
- * Qolganlari (OWNER_ID, PIN_HASH, SESSIONS) avtomatik yoziladi.
+ * Qolganlari (OWNER_ID, PIN_HASH, SESSIONS, WEBHOOK_KEY) avtomatik yoziladi.
  */
 
 const SHEETS = {
@@ -48,6 +48,9 @@ function doPost(e) {
   let body = {};
   try { body = JSON.parse(e.postData.contents); } catch (err) { return json({ok:false, error:"Bad request"}); }
   if (body.update_id !== undefined) {           // Telegram webhook
+    // Faqat maxfiy kalitli manzildan kelgan so'rov Telegram'niki hisoblanadi
+    const key = PropertiesService.getScriptProperties().getProperty("WEBHOOK_KEY");
+    if (!key || !e.parameter || e.parameter.k !== key) return HtmlService.createHtmlOutput("no");
     // ContentService 302 qaytaradi va Telegram xabarni qayta yuboradi, shuning uchun HtmlService (200)
     try { if (isNewUpdate(body.update_id)) handleTelegram(body); } catch (err) { console.error(err); }
     return HtmlService.createHtmlOutput("ok");
@@ -373,7 +376,10 @@ function monthText() {
 function setWebhook() {
   const P = PropertiesService.getScriptProperties();
   const execUrl = P.getProperty("EXEC_URL") || ScriptApp.getService().getUrl();
-  Logger.log(tgApi("setWebhook", {url: execUrl, drop_pending_updates: true}));
+  if (!/\/exec$/.test(execUrl)) throw new Error("EXEC_URL /exec bilan tugashi kerak");
+  const key = Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, "");
+  P.setProperty("WEBHOOK_KEY", key);
+  Logger.log(tgApi("setWebhook", {url: execUrl + "?k=" + key, drop_pending_updates: true, allowed_updates: ["message"]}));
   const appUrl = P.getProperty("APP_URL");
   if (appUrl) Logger.log(tgApi("setChatMenuButton", {menu_button:{type:"web_app", text:"Hamyon", web_app:{url:appUrl}}}));
   Logger.log(tgApi("setMyCommands", {commands:[
