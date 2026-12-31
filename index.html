@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Hamyon</title>
+<meta name="claude:search" content="Hamyon is a personal expense and income tracker for mobile. You add expenses, income and transfers with a big number keypad and emoji categories, then see balances per wallet, a category donut, history by day and monthly reports. Similar to Monefy or Spendee, in Uzbek.">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hamyon">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="config.js"></script>
+<style>
+:root{
+  --bg:#f4f5f7; --card:#ffffff; --text:#111827; --muted:#6b7280; --line:#e5e7eb;
+  --accent:#0f766e; --accent-soft:#ccfbf1; --red:#dc2626; --green:#16a34a; --blue:#2563eb;
+  --radius:16px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b0f14;--card:#151b23;--text:#e5e7eb;--muted:#9ca3af;--line:#263040;--accent:#2dd4bf;--accent-soft:#134e4a;--red:#f87171;--green:#4ade80;--blue:#60a5fa}
+}
+body.tg{--bg:var(--tg-theme-secondary-bg-color,#f4f5f7);--card:var(--tg-theme-bg-color,#fff);--text:var(--tg-theme-text-color,#111);--muted:var(--tg-theme-hint-color,#6b7280);--accent:var(--tg-theme-button-color,#0f766e)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input,select,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--accent)}
+#app{max-width:560px;margin:0 auto;padding:calc(12px + var(--safe-t)) 14px calc(90px + var(--safe-b))}
+h1{font-size:22px;margin:4px 2px 14px}
+h2{font-size:16px;margin:20px 4px 10px}
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.muted{color:var(--muted)} .small{font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.red{color:var(--red)} .green{color:var(--green)}
+.big{font-size:30px;font-weight:700;letter-spacing:-.5px}
+.mid{font-size:18px;font-weight:650}
+.ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero{background:linear-gradient(135deg,#0f766e,#115e59);color:#fff}
+body.tg .hero{background:var(--accent);color:var(--tg-theme-button-text-color,#fff)}
+.hero .muted{color:rgba(255,255,255,.75)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--bg);flex:none}
+.tx{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border-bottom:0}
+.tx .amt{font-weight:650;white-space:nowrap}
+.daytitle{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:16px 4px 6px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.bar{height:8px;border-radius:8px;background:var(--bg);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:8px;background:var(--accent)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:14px;background:var(--accent);color:#fff;font-weight:650;font-size:16px}
+body.tg .btn{color:var(--tg-theme-button-text-color,#fff)}
+.btn.ghost{background:var(--bg);color:var(--text)}
+.btn.danger{background:transparent;color:var(--red)}
+.btn:disabled{opacity:.5}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 6px calc(6px + var(--safe-b));z-index:10}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);padding:4px 0}
+nav button .i{font-size:20px;line-height:1}
+nav button.on{color:var(--accent)}
+nav .fab{flex:none;width:54px;height:54px;border-radius:50%;background:var(--accent);color:#fff;font-size:30px;margin-top:-22px;box-shadow:0 6px 16px rgba(15,118,110,.35);justify-content:center}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:10px 14px calc(16px + var(--safe-b));max-height:94vh;overflow-y:auto;animation:up .2s ease-out}
+.sheet .handle{width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 8px}
+@keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:3px;margin-bottom:6px}
+.seg button{flex:1;padding:9px;border-radius:10px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.amount{font-size:34px;font-weight:700;text-align:center;padding:0 0 2px;letter-spacing:-1px}
+.amount small{font-size:18px;color:var(--muted);font-weight:500}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}
+.cat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border-radius:12px;font-size:11.5px;text-align:center;border:2px solid transparent;line-height:1.15}
+.cat .e{font-size:22px}
+.cat.on{border-color:var(--accent);background:var(--accent-soft)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.keypad button{padding:10px 0;border-radius:12px;background:var(--bg);font-size:21px;font-weight:600}
+.keypad button:active{transform:scale(.96)}
+.field{margin:6px 0}
+.field label{display:block;font-size:12px;color:var(--muted);margin:0 2px 4px}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:40;animation:fade .2s;max-width:90%}
+.listrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.listrow:last-child{border-bottom:0}
+.monthnav{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.monthnav button{width:38px;height:38px;border-radius:12px;background:var(--card);font-size:18px}
+.sync{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+.lock{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+.dots{display:flex;gap:14px;margin:8px 0 4px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent)}
+.dots i.f{background:var(--accent)}
+.chart{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:8px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.chart .bars{display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+.chart .bars i{width:40%;border-radius:4px 4px 0 0;min-height:2px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav"></nav>
+<script>
+"use strict";
+/* ================== Sozlamalar ================== */
+const API_URL = (window.HAMYON_CONFIG && window.HAMYON_CONFIG.API_URL) || "";
+const DEMO = !API_URL;
+const tg = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData ? window.Telegram.WebApp : null;
+const LS = {data:"hamyon_data_v1", queue:"hamyon_queue_v1", token:"hamyon_token_v1"};
+
+const DEFAULT_DATA = {
+  accounts:[
+    {id:"acc_naqd", name:"Naqd", icon:"💵", initial:0, order:1, archived:false},
+    {id:"acc_karta", name:"Karta", icon:"💳", initial:0, order:2, archived:false}
+  ],
+  categories:[
+    ["exp_food","expense","Oziq-ovqat","🍞"],["exp_transport","expense","Transport","🚕"],
+    ["exp_home","expense","Uy va kommunal","🏠"],["exp_phone","expense","Aloqa va internet","📱"],
+    ["exp_health","expense","Sog'liq","💊"],["exp_edu","expense","Ta'lim","🎓"],
+    ["exp_clothes","expense","Kiyim","👕"],["exp_cafe","expense","Kafe","🍽"],
+    ["exp_fun","expense","Ko'ngilochar","🎉"],["exp_gift","expense","Sovg'a va xayriya","🎁"],
+    ["exp_biz","expense","Biznes xarajati","💼"],["exp_other","expense","Boshqa","📦"],
+    ["inc_salary","income","Oylik","💰"],["inc_biz","income","Biznes","💼"],
+    ["inc_comm","income","Komissiya","🤝"],["inc_gift","income","Sovg'a","🎁"],["inc_other","income","Boshqa","📦"]
+  ].map((c,i)=>({id:c[0],type:c[1],name:c[2],icon:c[3],order:i+1,archived:false})),
+  tx:[]
+};
+
+/* ================== Holat ================== */
+let S = load(LS.data) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+let queue = load(LS.queue) || [];
+let token = localStorage.getItem(LS.token) || "";
+let view = "home";
+let month = ymKey(new Date());
+let histFilter = {type:"all", q:""};
+let syncState = DEMO ? "demo" : "idle";
+
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function save(){try{localStorage.setItem(LS.data,JSON.stringify(S));localStorage.setItem(LS.queue,JSON.stringify(queue))}catch(e){}}
+
+/* ================== Yordamchilar ================== */
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(p){return (p||"id")+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function num(n){n=Math.round(Number(n)||0);const s=Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g," ");return (n<0?"−":"")+s}
+function money(n){return num(n)+" so'm"}
+function short(n){const a=Math.abs(n);if(a>=1e9)return (n/1e9).toFixed(1).replace(".0","")+" mlrd";if(a>=1e6)return (n/1e6).toFixed(1).replace(".0","")+" mln";if(a>=1e3)return Math.round(n/1e3)+" ming";return String(Math.round(n))}
+function pad(n){return String(n).padStart(2,"0")}
+function dKey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function ymKey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)}
+const MONTHS=["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"];
+const MSHORT=["Yan","Fev","Mar","Apr","May","Iyn","Iyl","Avg","Sen","Okt","Noy","Dek"];
+function monthTitle(ym){const [y,m]=ym.split("-");return MONTHS[+m-1]+" "+y}
+function shiftMonth(ym,k){const [y,m]=ym.split("-").map(Number);const d=new Date(y,m-1+k,1);return ymKey(d)}
+function dayTitle(dk){const t=dKey(new Date());const y=dKey(new Date(Date.now()-864e5));if(dk===t)return "Bugun";if(dk===y)return "Kecha";const [Y,M,D]=dk.split("-");return (+D)+" "+MONTHS[+M-1].toLowerCase()+(Y!=new Date().getFullYear()?" "+Y:"")}
+function haptic(t){try{tg&&tg.HapticFeedback&&(t==="ok"?tg.HapticFeedback.notificationOccurred("success"):tg.HapticFeedback.impactOccurred("light"))}catch(e){}}
+function toast(msg){const d=document.createElement("div");d.className="toast";d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+
+function ask(msg,okText,cb){
+  const bg=document.createElement("div");bg.className="sheet-bg";bg.style.alignItems="center";bg.style.zIndex=30;
+  bg.innerHTML=`<div class="card" style="width:86%;max-width:340px;margin:0;text-align:center"><div style="margin:6px 0 16px">${esc(msg)}</div>
+    <div class="row"><button class="btn ghost" data-a="0">Bekor</button><button class="btn" data-a="1" style="background:var(--red)">${esc(okText)}</button></div></div>`;
+  bg.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(e.target===bg||a==="0")bg.remove();if(a==="1"){bg.remove();cb()}};
+  document.body.appendChild(bg);
+}
+const accs=()=>S.accounts.filter(a=>!a.archived).sort((a,b)=>a.order-b.order);
+const cats=t=>S.categories.filter(c=>c.type===t&&!c.archived).sort((a,b)=>a.order-b.order);
+const accById=id=>S.accounts.find(a=>a.id===id)||{name:"?",icon:"❔"};
+const catById=id=>S.categories.find(c=>c.id===id)||{name:"Boshqa",icon:"📦"};
+const liveTx=()=>S.tx.filter(t=>!t.deleted);
+
+function balance(accId){
+  const a=S.accounts.find(x=>x.id===accId);let b=a?Number(a.initial)||0:0;
+  for(const t of liveTx()){
+    if(t.type==="income"&&t.account===accId)b+=t.amount;
+    else if(t.type==="expense"&&t.account===accId)b-=t.amount;
+    else if(t.type==="transfer"){if(t.account===accId)b-=t.amount;if(t.toAccount===accId)b+=t.amount}
+  }
+  return b;
+}
+function monthStats(ym){
+  let inc=0,exp=0;const byCat={};
+  for(const t of liveTx()){if(t.date.slice(0,7)!==ym)continue;
+    if(t.type==="income")inc+=t.amount;
+    if(t.type==="expense"){exp+=t.amount;byCat[t.category]=(byCat[t.category]||0)+t.amount}}
+  return {inc,exp,net:inc-exp,byCat};
+}
+
+/* ================== Ma'lumot o'zgartirish ================== */
+function put(table,row){
+  const list=S[table];const i=list.findIndex(r=>r.id===row.id);
+  row.updatedAt=new Date().toISOString();
+  if(i>=0)list[i]=row;else list.push(row);
+  queue.push({op:"put",table,row});save();sync();
+}
+
+/* ================== Server bilan sinxronlash ================== */
+function authPayload(){return tg?{initData:tg.initData}:{token}}
+async function api(action,extra){
+  const res=await fetch(API_URL,{method:"POST",body:JSON.stringify(Object.assign({action,auth:authPayload()},extra||{}))});
+  const j=await res.json();
+  if(!j.ok){const e=new Error(j.error||"Xatolik");e.code=j.code;throw e}
+  return j;
+}
+let syncing=false;
+async function sync(full){
+  if(DEMO||syncing)return;
+  if(!tg&&!token){renderLock();return}
+  syncing=true;syncState="sync";updateSync();
+  try{
+    if(queue.length){const batch=queue.slice();await api("ops",{ops:batch});queue=queue.slice(batch.length);save()}
+    if(full){const j=await api("getAll");
+      S={accounts:j.data.accounts,categories:j.data.categories,tx:j.data.tx};
+      if(!S.accounts.length&&!S.categories.length){S=JSON.parse(JSON.stringify(DEFAULT_DATA))}
+      save();render()}
+    syncState="ok";
+  }catch(e){
+    if(e.code==="auth"){token="";localStorage.removeItem(LS.token);syncing=false;renderLock();return}
+    syncState="offline";
+  }
+  syncing=false;updateSync();
+}
+function updateSync(){const el=$("#sync");if(!el)return;el.textContent=syncLabel()}
+function syncLabel(){
+  if(syncState==="demo")return "Demo rejim: ma'lumotlar faqat shu qurilmada saqlanadi";
+  if(syncState==="sync")return "Sinxronlanmoqda…";
+  if(syncState==="offline")return "Internet yo'q — "+queue.length+" ta yozuv keyin yuboriladi";
+  if(queue.length)return queue.length+" ta yozuv yuborilmoqda…";
+  return "✓ Saqlangan";
+}
+window.addEventListener("online",()=>sync());
+
+/* ================== PIN bilan kirish (Telegramdan tashqarida) ================== */
+let pinBuf="";
+function renderLock(){
+  $("#nav").style.display="none";
+  $("#app").innerHTML=`<div class="lock">
+    <div style="font-size:44px">👛</div><h1 style="margin:0">Hamyon</h1>
+    <div class="muted">PIN-kodni kiriting</div>
+    <div class="dots">${[0,1,2,3].map(i=>`<i class="${i<pinBuf.length?"f":""}"></i>`).join("")}</div>
+    <div id="pinerr" class="red small" style="min-height:18px"></div>
+    <div class="keypad" style="width:100%;max-width:300px">
+      ${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-pin="${n}">${n}</button>`).join("")}
+      <button></button><button data-pin="0">0</button><button data-pin="del">⌫</button>
+    </div>
+    <div class="muted small">PIN-kod botda /pin buyrug'i bilan o'rnatiladi</div></div>`;
+  $("#app").querySelectorAll("[data-pin]").forEach(b=>b.onclick=()=>pinKey(b.dataset.pin));
+}
+async function pinKey(k){
+  if(k==="del")pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;
+  renderLock();
+  if(pinBuf.length===4){
+    const pin=pinBuf;pinBuf="";
+    try{
+      const res=await fetch(API_URL,{method:"POST",body:JSON.stringify({action:"login",pin})});
+      const j=await res.json();
+      if(!j.ok)throw new Error(j.error||"Noto'g'ri PIN");
+      token=j.token;localStorage.setItem(LS.token,token);
+      $("#nav").style.display="";render();sync(true);
+    }catch(e){renderLock();$("#pinerr").textContent=e.message==="Failed to fetch"?"Internet yo'q":e.message}
+  }
+}
+
+/* ================== Ekranlar ================== */
+function render(){
+  renderNav();
+  const r={home:renderHome,history:renderHistory,reports:renderReports,settings:renderSettings}[view];
+  $("#app").innerHTML=r();bind();
+  window.scrollTo(0,0);
+}
+function renderNav(){
+  const items=[["home","🏠","Asosiy"],["history","📜","Tarix"],["add","+",""],["reports","📊","Hisobot"],["settings","⚙️","Sozlama"]];
+  $("#nav").innerHTML=items.map(([k,i,l])=>k==="add"
+    ?`<button class="fab" data-act="add">+</button>`
+    :`<button data-view="${k}" class="${view===k?"on":""}"><span class="i">${i}</span>${l}</button>`).join("");
+  $("#nav").querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{view=b.dataset.view;haptic();render()});
+  $("#nav").querySelector("[data-act=add]").onclick=()=>openAdd();
+}
+
+function txRow(t){
+  let ico,title,sub,amt,cls;
+  if(t.type==="transfer"){ico="🔁";title=accById(t.account).name+" → "+accById(t.toAccount).name;sub=t.note||"O'tkazma";amt=num(t.amount);cls=""}
+  else{const c=catById(t.category);ico=c.icon;title=c.name;sub=[accById(t.account).name,t.note].filter(Boolean).join(" · ");
+    amt=(t.type==="income"?"+":"−")+num(t.amount);cls=t.type==="income"?"green":""}
+  return `<div class="tx" data-tx="${t.id}"><div class="ico">${ico}</div>
+    <div class="grow"><div class="ellipsis">${esc(title)}</div><div class="muted small ellipsis">${esc(sub)}</div></div>
+    <div class="amt ${cls}">${amt}</div></div>`;
+}
+function sortTx(list){return list.sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt).localeCompare(String(a.createdAt)))}
+
+function donut(byCat,total){
+  const entries=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  const colors=["#0f766e","#2563eb","#f59e0b","#db2777","#7c3aed","#16a34a","#ea580c","#0891b2","#9ca3af"];
+  const top=entries.slice(0,8);const rest=entries.slice(8).reduce((s,e)=>s+e[1],0);
+  if(rest)top.push(["__rest",rest]);
+  const R=52,C=2*Math.PI*R;let off=0;
+  const segs=top.map(([id,v],i)=>{const len=v/total*C;const s=`<circle r="${R}" cx="70" cy="70" fill="none" stroke="${colors[i%colors.length]}" stroke-width="20" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;off+=len;return s}).join("");
+  const legend=top.map(([id,v],i)=>{const c=id==="__rest"?{icon:"⋯",name:"Qolganlari"}:catById(id);
+    return `<div class="row between small" style="padding:3px 0"><span class="row" style="gap:6px"><i style="width:10px;height:10px;border-radius:3px;background:${colors[i%colors.length]};display:inline-block"></i>${c.icon} ${esc(c.name)}</span><span class="muted">${Math.round(v/total*100)}%</span></div>`}).join("");
+  return `<div class="row" style="gap:16px;align-items:center"><svg width="140" height="140" viewBox="0 0 140 140" style="flex:none">${segs}
+    <text x="70" y="66" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">Xarajat</text>
+    <text x="70" y="84" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${short(total)}</text></svg>
+    <div class="grow">${legend}</div></div>`;
+}
+
+function renderHome(){
+  const total=accs().reduce((s,a)=>s+balance(a.id),0);
+  const cur=ymKey(new Date());const st=monthStats(cur);
+  const recent=sortTx(liveTx()).slice(0,6);
+  return `<h1>Hamyon</h1>
+  <div class="card hero"><div class="muted small">Umumiy qoldiq</div><div class="big">${money(total)}</div>
+    <div class="row" style="gap:18px;margin-top:10px;flex-wrap:wrap">${accs().map(a=>`<div><div class="muted small">${a.icon} ${esc(a.name)}</div><div style="font-weight:650">${num(balance(a.id))}</div></div>`).join("")}</div></div>
+  <div class="grid2">
+    <div class="card" style="margin:0"><div class="muted small">⬇️ Daromad · ${MSHORT[new Date().getMonth()]}</div><div class="mid green">${num(st.inc)}</div></div>
+    <div class="card" style="margin:0"><div class="muted small">⬆️ Xarajat · ${MSHORT[new Date().getMonth()]}</div><div class="mid red">${num(st.exp)}</div></div>
+  </div>
+  <div class="card" style="margin-top:12px"><div class="row between"><span class="muted small">Shu oy qoldi</span><span class="mid ${st.net<0?"red":"green"}">${st.net>0?"+":""}${num(st.net)}</span></div></div>
+  ${st.exp?`<div class="card">${donut(st.byCat,st.exp)}</div>`:""}
+  <h2 class="row between"><span>Oxirgi yozuvlar</span>${recent.length?`<button class="small muted" data-view2="history">Hammasi ›</button>`:""}</h2>
+  <div class="card">${recent.length?recent.map(txRow).join(""):`<div class="empty">Hali yozuv yo'q.<br>Pastdagi <b>+</b> tugmasini bosing.</div>`}</div>
+  <div class="sync" id="sync">${syncLabel()}</div>`;
+}
+
+function renderHistory(){
+  let list=liveTx().filter(t=>t.date.slice(0,7)===month);
+  if(histFilter.type!=="all")list=list.filter(t=>t.type===histFilter.type);
+  const q=histFilter.q.trim().toLowerCase();
+  if(q)list=list.filter(t=>{const c=catById(t.category);return [c.name,t.note,accById(t.account).name,String(t.amount)].join(" ").toLowerCase().includes(q)});
+  sortTx(list);
+  const groups={};list.forEach(t=>(groups[t.date]=groups[t.date]||[]).push(t));
+  const body=Object.keys(groups).sort().reverse().map(d=>{
+    const dayExp=groups[d].filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+    return `<div class="daytitle"><span>${dayTitle(d)}</span><span>${dayExp?"−"+num(dayExp):""}</span></div><div class="card" style="padding:4px 16px">${groups[d].map(txRow).join("")}</div>`}).join("");
+  const f=(k,l)=>`<button class="pill ${histFilter.type===k?"on":""}" data-hf="${k}">${l}</button>`;
+  return `<h1>Tarix</h1>
+  <div class="monthnav"><button data-m="-1">‹</button><b>${monthTitle(month)}</b><button data-m="1">›</button></div>
+  <input id="hq" placeholder="🔍 Qidirish: izoh, kategoriya, summa" value="${esc(histFilter.q)}" style="margin-bottom:10px">
+  <div class="chips">${f("all","Hammasi")}${f("expense","Xarajat")}${f("income","Daromad")}${f("transfer","O'tkazma")}</div>
+  ${body||`<div class="empty">Bu oyda yozuv topilmadi</div>`}`;
+}
+
+function renderReports(){
+  const st=monthStats(month),prev=monthStats(shiftMonth(month,-1));
+  const diff=prev.exp?Math.round((st.exp-prev.exp)/prev.exp*100):null;
+  const ranking=Object.entries(st.byCat).sort((a,b)=>b[1]-a[1]);
+  const max=ranking.length?ranking[0][1]:1;
+  const months=[];for(let i=5;i>=0;i--)months.push(shiftMonth(month,-i));
+  const ms=months.map(m=>({m,...monthStats(m)}));
+  const mx=Math.max(1,...ms.map(x=>Math.max(x.inc,x.exp)));
+  const daysInMonth=new Date(+month.slice(0,4),+month.slice(5,7),0).getDate();
+  const isCur=month===ymKey(new Date());const daysPassed=isCur?new Date().getDate():daysInMonth;
+  return `<h1>Hisobot</h1>
+  <div class="monthnav"><button data-m="-1">‹</button><b>${monthTitle(month)}</b><button data-m="1">›</button></div>
+  <div class="grid2">
+    <div class="card" style="margin:0"><div class="muted small">Daromad</div><div class="mid green">${num(st.inc)}</div></div>
+    <div class="card" style="margin:0"><div class="muted small">Xarajat</div><div class="mid red">${num(st.exp)}</div></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="row between"><span class="muted">Farq (qoldi)</span><b class="${st.net<0?"red":"green"}">${st.net>0?"+":""}${money(st.net)}</b></div>
+    <div class="row between" style="margin-top:8px"><span class="muted">O'rtacha kunlik xarajat</span><b>${money(st.exp/daysPassed)}</b></div>
+    ${st.inc?`<div class="row between" style="margin-top:8px"><span class="muted">Jamg'arish ulushi</span><b>${Math.round(st.net/st.inc*100)}%</b></div>`:""}
+    ${diff!==null?`<div class="row between" style="margin-top:8px"><span class="muted">O'tgan oyga nisbatan xarajat</span><b class="${diff>0?"red":"green"}">${diff>0?"▲ +":"▼ "}${diff}%</b></div>`:""}
+  </div>
+  <h2>Pul nimaga ketdi</h2>
+  <div class="card">${ranking.length?ranking.map(([id,v])=>{const c=catById(id);return `<div style="padding:7px 0">
+    <div class="row between small" style="margin-bottom:5px"><span>${c.icon} ${esc(c.name)}</span><span><b>${num(v)}</b> <span class="muted">· ${Math.round(v/st.exp*100)}%</span></span></div>
+    <div class="bar"><i style="width:${v/max*100}%"></i></div></div>`}).join(""):`<div class="empty">Bu oyda xarajat yo'q</div>`}</div>
+  <h2>So'nggi 6 oy</h2>
+  <div class="card"><div class="chart">${ms.map(x=>`<div class="col"><div class="bars">
+      <i style="height:${x.inc/mx*100}%;background:var(--green)"></i><i style="height:${x.exp/mx*100}%;background:var(--red)"></i></div>
+      <div class="small muted">${MSHORT[+x.m.slice(5)-1]}</div></div>`).join("")}</div>
+    <div class="legend"><span><i style="background:var(--green)"></i>Daromad</span><span><i style="background:var(--red)"></i>Xarajat</span></div></div>`;
+}
+
+function renderSettings(){
+  const ct=window._catTab||"expense";
+  return `<h1>Sozlamalar</h1>
+  <h2>Hisoblar</h2>
+  <div class="card" style="padding:4px 16px">${accs().map(a=>`<div class="listrow" data-acc="${a.id}"><div class="ico">${a.icon}</div><div class="grow">${esc(a.name)}<div class="muted small">Boshlang'ich qoldiq: ${num(a.initial)}</div></div><b>${num(balance(a.id))}</b></div>`).join("")}
+    <div class="listrow" data-acc="new"><div class="ico">➕</div><div class="grow" style="color:var(--accent)">Hisob qo'shish</div></div></div>
+  <h2>Kategoriyalar</h2>
+  <div class="seg"><button class="${ct==="expense"?"on":""}" data-ct="expense">Xarajat</button><button class="${ct==="income"?"on":""}" data-ct="income">Daromad</button></div>
+  <div class="card" style="padding:4px 16px">${cats(ct).map(c=>`<div class="listrow" data-cat="${c.id}"><div class="ico">${c.icon}</div><div class="grow">${esc(c.name)}</div><span class="muted">›</span></div>`).join("")}
+    <div class="listrow" data-cat="new"><div class="ico">➕</div><div class="grow" style="color:var(--accent)">Kategoriya qo'shish</div></div></div>
+  <h2>Ilova</h2>
+  <div class="card" style="padding:4px 16px">
+    <div class="listrow" data-act="export"><div class="ico">📤</div><div class="grow">Excel (CSV) ga yuklab olish</div></div>
+    ${!tg?`<div class="listrow" data-act="install"><div class="ico">📲</div><div class="grow">iPhone'ga o'rnatish</div></div>`:""}
+    ${!tg&&!DEMO?`<div class="listrow" data-act="logout"><div class="ico">🔒</div><div class="grow red">Chiqish</div></div>`:""}
+  </div>
+  <div class="sync" id="sync">${syncLabel()}</div>
+  <div class="sync">Hamyon v1.0</div>`;
+}
+
+function bind(){
+  const A=$("#app");
+  A.querySelectorAll("[data-tx]").forEach(el=>el.onclick=()=>openAdd(S.tx.find(t=>t.id===el.dataset.tx)));
+  A.querySelectorAll("[data-view2]").forEach(el=>el.onclick=()=>{view=el.dataset.view2;render()});
+  A.querySelectorAll("[data-m]").forEach(el=>el.onclick=()=>{month=shiftMonth(month,+el.dataset.m);render()});
+  A.querySelectorAll("[data-hf]").forEach(el=>el.onclick=()=>{histFilter.type=el.dataset.hf;render()});
+  const hq=$("#hq");if(hq)hq.oninput=()=>{histFilter.q=hq.value;const pos=hq.selectionStart;render();const n=$("#hq");n.focus();n.setSelectionRange(pos,pos)};
+  A.querySelectorAll("[data-ct]").forEach(el=>el.onclick=()=>{window._catTab=el.dataset.ct;render()});
+  A.querySelectorAll("[data-acc]").forEach(el=>el.onclick=()=>openAccount(el.dataset.acc));
+  A.querySelectorAll("[data-cat]").forEach(el=>el.onclick=()=>openCategory(el.dataset.cat));
+  A.querySelectorAll("[data-act]").forEach(el=>el.onclick=()=>({export:exportCSV,install:showInstall,logout:logout})[el.dataset.act]());
+}
+
+/* ================== Pastdan chiquvchi oyna ================== */
+let closeSheetFn=null;
+function openSheet(html,onBind){
+  closeSheet();
+  const bg=document.createElement("div");bg.className="sheet-bg";
+  bg.innerHTML=`<div class="sheet"><div class="handle"></div>${html}</div>`;
+  bg.onclick=e=>{if(e.target===bg)closeSheet()};
+  document.body.appendChild(bg);
+  closeSheetFn=()=>{bg.remove();if(tg)tg.BackButton.hide()};
+  if(tg){tg.BackButton.show();tg.BackButton.onClick(closeSheet)}
+  onBind(bg.querySelector(".sheet"));
+}
+function closeSheet(){if(closeSheetFn){const f=closeSheetFn;closeSheetFn=null;f()}}
+
+/* ---------- Yozuv qo'shish / tahrirlash ---------- */
+function openAdd(edit){
+  const st={type:edit?edit.type:"expense",amount:edit?String(edit.amount):"",category:edit?edit.category:"",
+    account:edit?edit.account:(window._lastAcc||accs()[0].id),toAccount:edit?edit.toAccount:(accs()[1]||accs()[0]).id,
+    date:edit?edit.date:dKey(new Date()),note:edit?edit.note:""};
+  const draw=sh=>{
+    const isT=st.type==="transfer";
+    const list=isT?[]:cats(st.type);
+    if(!isT&&!list.find(c=>c.id===st.category))st.category="";
+    sh.innerHTML=`<div class="handle"></div>
+    <div class="seg">${[["expense","Xarajat"],["income","Daromad"],["transfer","O'tkazma"]].map(([k,l])=>`<button class="${st.type===k?"on":""}" data-type="${k}">${l}</button>`).join("")}</div>
+    <div class="amount ${st.type==="income"?"green":st.type==="expense"?"red":""}">${st.amount?num(st.amount):"0"} <small>so'm</small></div>
+    <div class="keypad">${["1","2","3","4","5","6","7","8","9","000","0","⌫"].map(k=>`<button data-k="${k}">${k}</button>`).join("")}</div>
+    ${isT?`<div class="field"><label>Qaysi hisobdan</label><div class="chips">${accs().map(a=>`<button class="pill ${st.account===a.id?"on":""}" data-from="${a.id}">${a.icon} ${esc(a.name)}</button>`).join("")}</div></div>
+      <div class="field"><label>Qaysi hisobga</label><div class="chips">${accs().map(a=>`<button class="pill ${st.toAccount===a.id?"on":""}" data-to="${a.id}">${a.icon} ${esc(a.name)}</button>`).join("")}</div></div>`
+    :`<div class="cats">${list.map(c=>`<button class="cat ${st.category===c.id?"on":""}" data-c="${c.id}"><span class="e">${c.icon}</span>${esc(c.name)}</button>`).join("")}</div>
+      <div class="field"><label>Hisob</label><div class="chips">${accs().map(a=>`<button class="pill ${st.account===a.id?"on":""}" data-from="${a.id}">${a.icon} ${esc(a.name)}</button>`).join("")}</div></div>`}
+    <div class="row" style="gap:8px"><div class="field" style="flex:0 0 46%"><label>Sana</label><input type="date" id="fdate" value="${st.date}"></div>
+      <div class="field grow"><label>Izoh</label><input id="fnote" placeholder="ixtiyoriy" value="${esc(st.note)}" maxlength="120"></div></div>
+    <button class="btn" id="fsave" style="margin-top:8px">${edit?"Saqlash":"Qo'shish"}</button>
+    ${edit?`<button class="btn danger" id="fdel" style="margin-top:4px">🗑 O'chirish</button>`:""}`;
+    sh.querySelectorAll("[data-type]").forEach(b=>b.onclick=()=>{st.type=b.dataset.type;draw(sh)});
+    sh.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{haptic();const k=b.dataset.k;
+      if(k==="⌫")st.amount=st.amount.slice(0,-1);else if(st.amount.length<12)st.amount=(st.amount+k).replace(/^0+/,"");
+      sh.querySelector(".amount").innerHTML=(st.amount?num(st.amount):"0")+" <small>so'm</small>"});
+    sh.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{st.category=b.dataset.c;haptic();sh.querySelectorAll("[data-c]").forEach(x=>x.classList.toggle("on",x===b))});
+    sh.querySelectorAll("[data-from]").forEach(b=>b.onclick=()=>{st.account=b.dataset.from;draw(sh)});
+    sh.querySelectorAll("[data-to]").forEach(b=>b.onclick=()=>{st.toAccount=b.dataset.to;draw(sh)});
+    const keep=()=>{st.date=sh.querySelector("#fdate").value||st.date;st.note=sh.querySelector("#fnote").value};
+    sh.querySelector("#fdate").onchange=keep;sh.querySelector("#fnote").oninput=keep;
+    sh.querySelector("#fsave").onclick=()=>{keep();
+      const amount=Number(st.amount);
+      if(!amount)return toast("Summani kiriting");
+      if(!isT&&!st.category)return toast("Kategoriyani tanlang");
+      if(isT&&st.account===st.toAccount)return toast("Ikki xil hisobni tanlang");
+      const row={id:edit?edit.id:uid("tx"),date:st.date,type:st.type,amount,category:isT?"":st.category,
+        account:st.account,toAccount:isT?st.toAccount:"",note:st.note.trim(),createdAt:edit?edit.createdAt:new Date().toISOString(),deleted:false};
+      window._lastAcc=st.account;put("tx",row);haptic("ok");closeSheet();render();toast(edit?"Saqlandi":"Qo'shildi ✓")};
+    if(edit)sh.querySelector("#fdel").onclick=()=>ask("Bu yozuv o'chirilsinmi?","O'chirish",()=>{
+      put("tx",Object.assign({},edit,{deleted:true}));closeSheet();render();toast("O'chirildi")});
+  };
+  openSheet("",draw);
+}
+
+/* ---------- Hisob ---------- */
+function openAccount(id){
+  const a=id==="new"?{id:uid("acc"),name:"",icon:"💳",initial:0,order:S.accounts.length+1,archived:false}:Object.assign({},S.accounts.find(x=>x.id===id));
+  const icons=["💵","💳","🏦","💰","🪙","💲","🐷","👛"];
+  openSheet("",sh=>{
+    sh.innerHTML=`<div class="handle"></div><h2 style="margin-top:0">${id==="new"?"Yangi hisob":"Hisobni tahrirlash"}</h2>
+    <div class="field"><label>Nomi</label><input id="an" value="${esc(a.name)}" placeholder="Masalan: Humo karta"></div>
+    <div class="field"><label>Belgisi</label><div class="chips">${icons.map(i=>`<button class="pill ${a.icon===i?"on":""}" data-i="${i}" style="font-size:20px">${i}</button>`).join("")}</div></div>
+    <div class="field"><label>Boshlang'ich qoldiq (hozir hisobda qancha pul bor edi)</label><input id="ai" inputmode="numeric" value="${a.initial||""}" placeholder="0"></div>
+    <button class="btn" id="as">Saqlash</button>
+    ${id!=="new"&&accs().length>1?`<button class="btn danger" id="ad" style="margin-top:4px">Hisobni yashirish</button>`:""}`;
+    sh.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{a.icon=b.dataset.i;sh.querySelectorAll("[data-i]").forEach(x=>x.classList.toggle("on",x===b))});
+    sh.querySelector("#as").onclick=()=>{a.name=sh.querySelector("#an").value.trim();a.initial=Number(sh.querySelector("#ai").value.replace(/\s/g,""))||0;
+      if(!a.name)return toast("Nomini kiriting");put("accounts",a);closeSheet();render()};
+    const d=sh.querySelector("#ad");if(d)d.onclick=()=>ask("Hisob yashirilsinmi? Yozuvlar saqlanib qoladi.","Yashirish",()=>{a.archived=true;put("accounts",a);closeSheet();render()});
+  });
+}
+
+/* ---------- Kategoriya ---------- */
+function openCategory(id){
+  const type=window._catTab||"expense";
+  const c=id==="new"?{id:uid("cat"),type,name:"",icon:"📦",order:S.categories.length+1,archived:false}:Object.assign({},S.categories.find(x=>x.id===id));
+  const icons=["🍞","🛒","🚕","⛽","🏠","💡","📱","💊","🎓","👕","🍽","☕","🎉","🎁","💼","📦","👶","🐑","🔧","✈️","💰","🤝","📈","🏦","🕌","❤️","🎮","📚"];
+  openSheet("",sh=>{
+    sh.innerHTML=`<div class="handle"></div><h2 style="margin-top:0">${id==="new"?"Yangi kategoriya":"Kategoriyani tahrirlash"}</h2>
+    <div class="field"><label>Nomi</label><input id="cn" value="${esc(c.name)}" placeholder="Masalan: Bolalar"></div>
+    <div class="field"><label>Belgisi</label><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">${icons.map(i=>`<button class="pill ${c.icon===i?"on":""}" data-i="${i}" style="font-size:20px;justify-content:center;padding:8px 0">${i}</button>`).join("")}</div></div>
+    <button class="btn" id="cs" style="margin-top:8px">Saqlash</button>
+    ${id!=="new"?`<button class="btn danger" id="cd" style="margin-top:4px">O'chirish</button>`:""}`;
+    sh.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{c.icon=b.dataset.i;sh.querySelectorAll("[data-i]").forEach(x=>x.classList.toggle("on",x===b))});
+    sh.querySelector("#cs").onclick=()=>{c.name=sh.querySelector("#cn").value.trim();if(!c.name)return toast("Nomini kiriting");put("categories",c);closeSheet();render()};
+    const d=sh.querySelector("#cd");if(d)d.onclick=()=>ask("Kategoriya o'chirilsinmi? Eski yozuvlar saqlanib qoladi.","O'chirish",()=>{c.archived=true;put("categories",c);closeSheet();render()});
+  });
+}
+
+/* ---------- Boshqa ---------- */
+function exportCSV(){
+  const rows=[["Sana","Turi","Summa","Kategoriya","Hisob","Qaysi hisobga","Izoh"]];
+  const T={expense:"Xarajat",income:"Daromad",transfer:"O'tkazma"};
+  sortTx(liveTx()).forEach(t=>rows.push([t.date,T[t.type],t.amount,t.type==="transfer"?"":catById(t.category).name,accById(t.account).name,t.toAccount?accById(t.toAccount).name:"",t.note||""]));
+  const csv="\ufeff"+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="hamyon_"+dKey(new Date())+".csv";a.click();
+}
+function showInstall(){
+  openSheet("",sh=>{sh.innerHTML=`<div class="handle"></div><h2 style="margin-top:0">iPhone'ga o'rnatish</h2>
+  <p>1. Bu sahifani <b>Safari</b> brauzerida oching.</p><p>2. Pastdagi <b>Ulashish</b> tugmasini bosing (kvadrat va yuqoriga strelka ⬆️).</p>
+  <p>3. <b>«На экран Домой» / «Add to Home Screen»</b> ni tanlang.</p><p>4. <b>Qo'shish</b> ni bosing — Hamyon belgisi bosh ekranda paydo bo'ladi.</p>
+  <button class="btn" onclick="closeSheet()">Tushunarli</button>`});
+}
+function logout(){ask("Ilovadan chiqilsinmi?","Chiqish",()=>{token="";localStorage.removeItem(LS.token);renderLock()})}
+
+/* ================== Ishga tushirish ================== */
+(function init(){
+  if(tg){document.body.classList.add("tg");tg.ready();tg.expand();try{tg.setHeaderColor("secondary_bg_color")}catch(e){}}
+  if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if(!DEMO&&!tg&&!token){renderLock();return}
+  render();sync(true);
+})();
+</script>
+</body>
+</html>
