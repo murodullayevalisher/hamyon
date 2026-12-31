@@ -20,18 +20,19 @@ const DEFAULT_ACCOUNTS = [
   ["acc_karta","Karta","💳",0,2,false]
 ];
 const DEFAULT_CATEGORIES = [
-  ["exp_food","expense","Oziq-ovqat","🍞","non,go'sht,gosht,bozor,oziq,ovqat,sut,meva,sabzavot,market,magazin,korzinka,makro,havas,tuxum,yog',un,guruch"],
+  ["exp_food","expense","Oziq-ovqat","🍞","non,go'sht,gosht,bozor,oziq,ovqat,sut,meva,sabzavot,market,magazin,korzinka,makro,havas,tuxum,yog',un,guruch,kafe,restoran,choyxona,kofe,lavash,osh,somsa,shashlik,burger,pitsa,fastfud"],
   ["exp_transport","expense","Transport","🚕","taksi,taxi,benzin,metan,propan,gaz quyish,avtobus,yandex,mashina,yo'l,yol,moyka,zapchast"],
-  ["exp_home","expense","Uy va kommunal","🏠","svet,elektr,gaz,suv,kommunal,ijara,kvartira,uy,remont,ta'mir,mebel"],
+  ["exp_home","expense","Uy","🏠","ijara,kvartira,arenda,uy,remont,ta'mir,mebel"],
+  ["exp_util","expense","Kommunal","💡","svet,elektr,gaz,suv,kommunal,musor,chiqindi,issiqlik"],
   ["exp_phone","expense","Aloqa va internet","📱","telefon,internet,paynet,uzmobile,beeline,ucell,mobiuz,tarif,wifi"],
   ["exp_health","expense","Sog'liq","💊","dori,apteka,shifokor,doktor,klinika,analiz,stomatolog,tish"],
   ["exp_edu","expense","Ta'lim","🎓","kontrakt,kurs,kitob,o'qish,oqish,dars,repetitor,imtihon,acca"],
   ["exp_clothes","expense","Kiyim","👕","kiyim,oyoq kiyim,krossovka,ko'ylak,koylak,shim,kurtka,poyabzal"],
-  ["exp_cafe","expense","Kafe","🍽","kafe,restoran,choyxona,kofe,lavash,osh,somsa,shashlik,burger,pitsa,fastfud"],
+  ["exp_cafe","expense","Ota-onam","👪","ota-ona,otam,onam,oyim,oyijon,dadam,adam"],
   ["exp_fun","expense","Ko'ngilochar","🎉","kino,o'yin,oyin,dam olish,sayohat,obuna,netflix"],
-  ["exp_gift","expense","Sovg'a va xayriya","🎁","sovg'a,sovga,xayriya,sadaqa,to'y,toy,hadya,ehson"],
+  ["exp_gift","expense","Sport","🏋️","sport,zal,fitnes,trenajor,futbol,basseyn,protein,abonement"],
   ["exp_biz","expense","Biznes xarajati","💼","biznes,tovar,material,ishchi,reklama,dostavka,yetkazish"],
-  ["exp_other","expense","Boshqa","📦",""],
+  ["exp_other","expense","Boshqa","📦","sovg'a,sovga,xayriya,sadaqa,to'y,toy,hadya,ehson"],
   ["inc_salary","income","Oylik","💰","oylik,maosh,avans,zarplata,ish haqi"],
   ["inc_biz","income","Biznes","💼","savdo,foyda,sotuv,sotdim,biznes,zakaz"],
   ["inc_comm","income","Komissiya","🤝","komissiya,bonus,ulush,foiz"],
@@ -284,12 +285,12 @@ function handleTelegram(u) {
 
 function parseAmount(s) {
   // "35000", "35 000", "35k", "1.5mln", "2 mln"
-  const m = s.replace(/(\d)\s+(?=\d{3}\b)/g, "$1").match(/(\d+(?:[.,]\d+)?)\s*(mln|million|млн|ming|k|к)?/i);
+  const m = s.replace(/(\d)\s+(?=\d{3}\b)/g, "$1").match(/(\d+(?:[.,]\d+)?)\s*(?:(mln|million|млн|ming|минг|тыс|k|к)(?![a-zа-яёўқғҳ'’‘ʻ`]))?/i);
   if (!m) return null;
   let v = parseFloat(m[1].replace(",", "."));
   const u = (m[2] || "").toLowerCase();
   if (u === "mln" || u === "million" || u === "млн") v *= 1e6;
-  else if (u === "ming" || u === "k" || u === "к") v *= 1e3;
+  else if (u === "ming" || u === "минг" || u === "тыс" || u === "k" || u === "к") v *= 1e3;
   return {value: Math.round(v), raw: m[0]};
 }
 

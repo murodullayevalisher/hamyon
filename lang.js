@@ -1,0 +1,60 @@
+// Ilova tillari. Kalit — o'zbekcha matn. {0} o'rniga qiymat qo'yiladi.
+window.HAMYON_LANG = {
+ru:{
+"Asosiy":"Главная","Tarix":"История","Hisobot":"Отчёт","Sozlama":"Настройки","Sozlamalar":"Настройки",
+"Umumiy qoldiq":"Общий остаток","Daromad":"Доход","Xarajat":"Расход","O'tkazma":"Перевод","Shu oy qoldi":"Осталось за месяц",
+"Oxirgi yozuvlar":"Последние записи","Hammasi":"Все","Hali yozuv yo'q.":"Записей пока нет.","Pastdagi + tugmasini bosing.":"Нажмите кнопку + внизу.",
+"Qolganlari":"Остальное","Bugun":"Сегодня","Kecha":"Вчера","Qidirish: izoh, kategoriya, summa":"Поиск: заметка, категория, сумма","Bu oyda yozuv topilmadi":"В этом месяце записей нет",
+"Farq (qoldi)":"Разница (осталось)","O'rtacha kunlik xarajat":"Средний расход в день","Jamg'arish ulushi":"Доля сбережений","O'tgan oyga nisbatan xarajat":"Расход к прошлому месяцу",
+"Pul nimaga ketdi":"На что ушли деньги","Bu oyda xarajat yo'q":"В этом месяце расходов нет","So'nggi 6 oy":"Последние 6 месяцев",
+"Hisoblar":"Счета","Boshlang'ich qoldiq":"Начальный остаток","Hisob qo'shish":"Добавить счёт","Kategoriyalar":"Категории","Kategoriya qo'shish":"Добавить категорию",
+"Ilova":"Приложение","Til":"Язык","Excel (CSV) ga yuklab olish":"Скачать в Excel (CSV)","iPhone'ga o'rnatish":"Установить на iPhone","Chiqish":"Выйти",
+"Demo rejim: ma'lumotlar faqat shu qurilmada saqlanadi":"Демо-режим: данные хранятся только на этом устройстве","Sinxronlanmoqda…":"Синхронизация…",
+"Internet yo'q — {0} ta yozuv keyin yuboriladi":"Нет связи — записей к отправке: {0}","{0} ta yozuv yuborilmoqda…":"Отправляется записей: {0}…","Saqlangan":"Сохранено",
+"PIN-kodni kiriting":"Введите PIN-код","Tekshirilmoqda…":"Проверяем…","PIN-kod botda /pin buyrug'i bilan o'rnatiladi":"PIN-код задаётся в боте командой /pin",
+"Noto'g'ri PIN":"Неверный PIN","Internet yo'q":"Нет интернета","Juda ko'p urinish. 15 daqiqadan keyin qayta urinib ko'ring":"Слишком много попыток. Повторите через 15 минут","PIN o'rnatilmagan. Botga /pin 1234 yuboring":"PIN не задан. Отправьте боту /pin и 4 цифры",
+"Bekor":"Отмена","Yopish":"Закрыть","O'chirish":"Удалить","Yashirish":"Скрыть","Saqlash":"Сохранить","Qo'shish":"Добавить",
+"Qaysi hisobdan":"С какого счёта","Qaysi hisobga":"На какой счёт","Hisob":"Счёт","Sana":"Дата","Izoh":"Заметка","ixtiyoriy":"необязательно",
+"Summani kiriting":"Введите сумму","Kategoriyani tanlang":"Выберите категорию","Ikki xil hisobni tanlang":"Выберите два разных счёта","Saqlandi":"Сохранено","Qo'shildi ✓":"Добавлено ✓","O'chirildi":"Удалено",
+"Bu yozuv o'chirilsinmi?":"Удалить эту запись?","Yangi hisob":"Новый счёт","Hisobni tahrirlash":"Изменить счёт","Nomi":"Название","Belgisi":"Значок","Masalan: Humo karta":"Например: карта Humo",
+"Boshlang'ich qoldiq (hozir hisobda qancha pul bor edi)":"Начальный остаток (сколько денег было на счёте)","Hisobni yashirish":"Скрыть счёт","Nomini kiriting":"Введите название",
+"Hisob yashirilsinmi? Yozuvlar saqlanib qoladi.":"Скрыть счёт? Записи сохранятся.","Yangi kategoriya":"Новая категория","Kategoriyani tahrirlash":"Изменить категорию","Masalan: Bolalar":"Например: Дети",
+"Kategoriya o'chirilsinmi? Eski yozuvlar saqlanib qoladi.":"Удалить категорию? Старые записи сохранятся.","Ilovadan chiqilsinmi?":"Выйти из приложения?",
+"Turi":"Тип","Summa":"Сумма","Kategoriya":"Категория","Tushunarli":"Понятно",
+"1. Bu sahifani Safari brauzerida oching.":"1. Откройте эту страницу в Safari.","2. Pastdagi Ulashish tugmasini bosing (kvadrat va yuqoriga strelka ⬆️).":"2. Нажмите кнопку «Поделиться» внизу (квадрат со стрелкой ⬆️).",
+"3. «На экран Домой» / «Add to Home Screen» ni tanlang.":"3. Выберите «На экран Домой».","4. Qo'shish ni bosing — Hamyon belgisi bosh ekranda paydo bo'ladi.":"4. Нажмите «Добавить» — значок Hamyon появится на экране.",
+"so'm":"сум","mlrd":"млрд","mln":"млн","ming":"тыс."
+},
+en:{
+"Asosiy":"Home","Tarix":"History","Hisobot":"Reports","Sozlama":"Settings","Sozlamalar":"Settings",
+"Umumiy qoldiq":"Total balance","Daromad":"Income","Xarajat":"Expense","O'tkazma":"Transfer","Shu oy qoldi":"Left this month",
+"Oxirgi yozuvlar":"Recent entries","Hammasi":"All","Hali yozuv yo'q.":"No entries yet.","Pastdagi + tugmasini bosing.":"Tap the + button below.",
+"Qolganlari":"Others","Bugun":"Today","Kecha":"Yesterday","Qidirish: izoh, kategoriya, summa":"Search: note, category, amount","Bu oyda yozuv topilmadi":"No entries this month",
+"Farq (qoldi)":"Difference (left)","O'rtacha kunlik xarajat":"Average daily expense","Jamg'arish ulushi":"Savings rate","O'tgan oyga nisbatan xarajat":"Expense vs last month",
+"Pul nimaga ketdi":"Where the money went","Bu oyda xarajat yo'q":"No expenses this month","So'nggi 6 oy":"Last 6 months",
+"Hisoblar":"Accounts","Boshlang'ich qoldiq":"Opening balance","Hisob qo'shish":"Add account","Kategoriyalar":"Categories","Kategoriya qo'shish":"Add category",
+"Ilova":"App","Til":"Language","Excel (CSV) ga yuklab olish":"Download for Excel (CSV)","iPhone'ga o'rnatish":"Install on iPhone","Chiqish":"Log out",
+"Demo rejim: ma'lumotlar faqat shu qurilmada saqlanadi":"Demo mode: data stays on this device only","Sinxronlanmoqda…":"Syncing…",
+"Internet yo'q — {0} ta yozuv keyin yuboriladi":"Offline — entries to send later: {0}","{0} ta yozuv yuborilmoqda…":"Sending entries: {0}…","Saqlangan":"Saved",
+"PIN-kodni kiriting":"Enter your PIN","Tekshirilmoqda…":"Checking…","PIN-kod botda /pin buyrug'i bilan o'rnatiladi":"Set the PIN in the bot with /pin",
+"Noto'g'ri PIN":"Wrong PIN","Internet yo'q":"No internet","Juda ko'p urinish. 15 daqiqadan keyin qayta urinib ko'ring":"Too many attempts. Try again in 15 minutes","PIN o'rnatilmagan. Botga /pin 1234 yuboring":"No PIN set. Send the bot /pin and 4 digits",
+"Bekor":"Cancel","Yopish":"Close","O'chirish":"Delete","Yashirish":"Hide","Saqlash":"Save","Qo'shish":"Add",
+"Qaysi hisobdan":"From account","Qaysi hisobga":"To account","Hisob":"Account","Sana":"Date","Izoh":"Note","ixtiyoriy":"optional",
+"Summani kiriting":"Enter an amount","Kategoriyani tanlang":"Choose a category","Ikki xil hisobni tanlang":"Choose two different accounts","Saqlandi":"Saved","Qo'shildi ✓":"Added ✓","O'chirildi":"Deleted",
+"Bu yozuv o'chirilsinmi?":"Delete this entry?","Yangi hisob":"New account","Hisobni tahrirlash":"Edit account","Nomi":"Name","Belgisi":"Icon","Masalan: Humo karta":"Example: Humo card",
+"Boshlang'ich qoldiq (hozir hisobda qancha pul bor edi)":"Opening balance (how much was in the account)","Hisobni yashirish":"Hide account","Nomini kiriting":"Enter a name",
+"Hisob yashirilsinmi? Yozuvlar saqlanib qoladi.":"Hide this account? Entries are kept.","Yangi kategoriya":"New category","Kategoriyani tahrirlash":"Edit category","Masalan: Bolalar":"Example: Kids",
+"Kategoriya o'chirilsinmi? Eski yozuvlar saqlanib qoladi.":"Delete this category? Old entries are kept.","Ilovadan chiqilsinmi?":"Log out of the app?",
+"Turi":"Type","Summa":"Amount","Kategoriya":"Category","Tushunarli":"Got it",
+"1. Bu sahifani Safari brauzerida oching.":"1. Open this page in Safari.","2. Pastdagi Ulashish tugmasini bosing (kvadrat va yuqoriga strelka ⬆️).":"2. Tap the Share button below (square with an arrow ⬆️).",
+"3. «На экран Домой» / «Add to Home Screen» ni tanlang.":"3. Choose “Add to Home Screen”.","4. Qo'shish ni bosing — Hamyon belgisi bosh ekranda paydo bo'ladi.":"4. Tap Add — the Hamyon icon appears on your home screen.",
+"so'm":"UZS","mlrd":"B","mln":"M","ming":"K"
+}};
+// Standart nomlar: [o'zbekcha, ruscha, inglizcha]. Foydalanuvchi o'zgartirgan nom tarjima qilinmaydi.
+window.HAMYON_NAMES = {
+acc_naqd:["Naqd","Наличные","Cash"],acc_karta:["Karta","Карта","Card"],
+exp_food:["Oziq-ovqat","Продукты","Food"],exp_transport:["Transport","Транспорт","Transport"],exp_home:["Uy","Жильё","Housing"],exp_util:["Kommunal","ЖКХ","Utilities"],
+exp_phone:["Aloqa va internet","Связь и интернет","Phone & internet"],exp_health:["Sog'liq","Здоровье","Health"],exp_edu:["Ta'lim","Учёба","Education"],exp_clothes:["Kiyim","Одежда","Clothes"],
+exp_cafe:["Ota-onam","Родители","Parents"],exp_fun:["Ko'ngilochar","Досуг","Fun"],exp_gift:["Sport","Спорт","Sport"],exp_biz:["Biznes xarajati","Бизнес","Business"],exp_other:["Boshqa","Другое","Other"],
+inc_salary:["Oylik","Зарплата","Salary"],inc_biz:["Biznes","Бизнес","Business"],inc_comm:["Komissiya","Комиссия","Commission"],inc_gift:["Sovg'a","Подарок","Gift"],inc_other:["Boshqa","Другое","Other"]
+};
